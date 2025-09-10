@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고교 선택과목 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .section-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        .nav-btn {
+            transition: all 0.3s;
+        }
+        .nav-btn.active {
+            background-color: #1E40AF;
+            color: white;
+            font-weight: 700;
+        }
+        .nav-btn:not(.active):hover {
+            background-color: #DBEAFE;
+        }
+        .hidden {
+            display: none;
+        }
+        .subject-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 2px;
+        }
+        .planner-slot {
+            min-height: 100px;
+        }
+        .subject-item-planner {
+            cursor: pointer;
+            padding: 8px;
+            margin: 4px;
+            border-radius: 8px;
+            background-color: #F3F4F6;
+            border: 1px solid #E5E7EB;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-6">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-800">나의 미래를 그리는 선택과목 나침반 🧭</h1>
+            <p class="mt-2 text-gray-600">여러분의 진로와 적성에 맞는 과목을 찾고, 성공적인 고교생활을 설계해보세요.</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8 bg-white p-3 rounded-xl shadow-sm">
+            <button onclick="showView('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm md:text-base">홈</button>
+            <button onclick="showView('explorer')" id="nav-explorer" class="nav-btn px-4 py-2 rounded-lg text-sm md:text-base">진로 탐색하기</button>
+            <button onclick="showView('recommendations')" id="nav-recommendations" class="nav-btn px-4 py-2 rounded-lg text-sm md:text-base">학과별 추천과목</button>
+            <button onclick="showView('planner')" id="nav-planner" class="nav-btn px-4 py-2 rounded-lg text-sm md:text-base">나의 교육과정 설계</button>
+            <button onclick="showView('subjects')" id="nav-subjects" class="nav-btn px-4 py-2 rounded-lg text-sm md:text-base">전체 과목 보기</button>
+        </nav>
+
+        <main>
+            <!-- Home View -->
+            <div id="home-view">
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div onclick="showView('explorer')" class="section-card p-6 cursor-pointer">
+                        <h2 class="text-xl font-bold text-blue-700 mb-2">🔎 진로 탐색하기</h2>
+                        <p class="text-sm text-gray-600">간단한 질문을 통해 나의 흥미와 적성을 알아보고, 관련된 직업과 학과를 추천받아 보세요.</p>
+                    </div>
+                    <div onclick="showView('recommendations')" class="section-card p-6 cursor-pointer">
+                        <h2 class="text-xl font-bold text-green-700 mb-2">📚 학과별 추천과목</h2>
+                        <p class="text-sm text-gray-600">관심 있는 대학교 학과를 선택하면, 해당 전공에 필요한 핵심 및 권장 이수 과목을 알려드려요.</p>
+                    </div>
+                    <div onclick="showView('planner')" class="section-card p-6 cursor-pointer">
+                        <h2 class="text-xl font-bold text-purple-700 mb-2">🗓️ 나의 교육과정 설계</h2>
+                        <p class="text-sm text-gray-600">3년간의 고등학교 생활을 위한 나만의 과목 이수 계획표를 직접 만들어 보고, 졸업 요건을 확인하세요.</p>
+                    </div>
+                    <div onclick="showView('subjects')" class="section-card p-6 cursor-pointer">
+                        <h2 class="text-xl font-bold text-yellow-700 mb-2">📖 전체 과목 보기</h2>
+                        <p class="text-sm text-gray-600">고등학교에서 배울 수 있는 모든 선택과목의 특징과 내용을 한눈에 살펴보세요.</p>
+                    </div>
+                </div>
+                <div class="mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg text-center">
+                    <p class="font-semibold text-blue-800">이 앱은 경상남도교육청의 '2025 선택과목 뭐하지!' 안내서를 기반으로 제작되었습니다.<br>과목 선택은 여러분의 미래를 위한 중요한 첫걸음입니다. 신중하게 탐색하고 결정하여 의미 있는 학교생활을 만들어가길 응원합니다!</p>
+                </div>
+            </div>
+
+            <!-- Career Explorer View -->
+            <div id="explorer-view" class="hidden section-card p-6 md:p-8">
+                 <h2 class="text-2xl font-bold text-center mb-6">나의 흥미 유형 알아보기</h2>
+                 <p class="text-center mb-6 text-gray-600">아래 활동 중에서 가장 마음에 드는 3가지를 선택해주세요.</p>
+                 <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <!-- Options will be injected by JS -->
+                 </div>
+                 <div class="text-center mt-6">
+                     <button onclick="showQuizResult()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">결과 보기</button>
+                 </div>
+            </div>
+
+            <!-- Recommendations View -->
+            <div id="recommendations-view" class="hidden section-card p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-center mb-6">학과별 추천과목</h2>
+                <div class="flex justify-center items-center gap-4 mb-6">
+                    <label for="major-category-select" class="font-medium">계열 선택:</label>
+                    <select id="major-category-select" onchange="populateMajors()" class="p-2 border rounded-lg">
+                        <!-- Categories will be populated by JS -->
+                    </select>
+                    <label for="major-select" class="font-medium">학과 선택:</label>
+                    <select id="major-select" onchange="showMajorRecommendations()" class="p-2 border rounded-lg">
+                        <option value="">-- 학과를 선택하세요 --</option>
+                    </select>
+                </div>
+                <div id="recommendation-result" class="mt-6 p-4 bg-gray-50 rounded-lg min-h-[200px]">
+                    <p class="text-center text-gray-500">계열과 학과를 선택하면 추천과목을 볼 수 있습니다.</p>
+                </div>
+            </div>
+            
+            <!-- Planner View -->
+            <div id="planner-view" class="hidden section-card p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-center mb-2">나의 교육과정 설계하기</h2>
+                <p class="text-center text-gray-600 mb-6">듣고 싶은 과목을 아래 시간표로 드래그 앤 드롭하여 배치해보세요.</p>
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <!-- Subject List -->
+                    <div id="subject-list-container" class="lg:w-1/4 p-4 bg-gray-50 rounded-lg border h-[400px] overflow-y-auto">
+                        <h3 class="font-bold mb-2">선택과목 목록 (2, 3학년)</h3>
+                        <div id="planner-subject-list">
+                            <!-- Elective subjects will be populated by JS -->
+                        </div>
+                    </div>
+                    <!-- Timetable Planner -->
+                    <div class="lg:w-3/4">
+                        <div id="timetable" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <!-- Year 1 -->
+                            <div class="col-span-2 md:col-span-4 p-4 bg-blue-100 rounded-lg">
+                                <h3 class="font-bold text-lg text-center mb-2">1학년 (공통과목)</h3>
+                                <div id="year-1" class="text-sm text-center">
+                                    공통국어, 공통수학, 공통영어, 한국사, 통합사회, 통합과학, 과학탐구실험
+                                </div>
+                            </div>
+                            <!-- Year 2 -->
+                            <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                                <h4 class="font-bold text-center">2학년 1학기</h4>
+                                <div id="slot-2-1" class="planner-slot mt-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                                <h4 class="font-bold text-center">2학년 2학기</h4>
+                                <div id="slot-2-2" class="planner-slot mt-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                            </div>
+                            <!-- Year 3 -->
+                            <div class="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                                <h4 class="font-bold text-center">3학년 1학기</h4>
+                                <div id="slot-3-1" class="planner-slot mt-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                            </div>
+                            <div class="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                                <h4 class="font-bold text-center">3학년 2학기</h4>
+                                <div id="slot-3-2" class="planner-slot mt-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                            </div>
+                        </div>
+                        <div id="planner-summary" class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <h3 class="font-bold mb-2">이수 학점 현황 (필수 이수 학점)</h3>
+                            <div id="credit-summary" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm"></div>
+                            <p id="total-credits" class="font-bold mt-2"></p>
+                            <p id="kme-credits" class="font-bold mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects View -->
+            <div id="subjects-view" class="hidden section-card p-6 md:p-8">
+                 <h2 class="text-2xl font-bold text-center mb-6">전체 과목 보기</h2>
+                 <div class="mb-4">
+                    <input type="text" id="subject-search" placeholder="과목명 검색..." class="w-full p-2 border rounded-lg" onkeyup="renderAllSubjects()">
+                 </div>
+                 <div id="all-subjects-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                     <!-- Full subject list will be populated by JS -->
+                 </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Quiz Result & Subject Info -->
+    <div id="modal" class="modal-overlay hidden">
+        <div class="modal-content relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-2xl font-bold">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+<script>
+    // --- DATABASE ---
+    // A simplified database based on the provided PDF
+    const subjects = {
+        // 국어
+        'ko_common1': { name: '공통국어1', category: '국어', type: '공통', credits: 4 },
+        'ko_common2': { name: '공통국어2', category: '국어', type: '공통', credits: 4 },
+        'ko_speech_lang': { name: '화법과 언어', category: '국어', type: '일반', credits: 4 },
+        'ko_reading_writing': { name: '독서와 작문', category: '국어', type: '일반', credits: 4 },
+        'ko_literature': { name: '문학', category: '국어', type: '일반', credits: 4 },
+        'ko_reading_topic': { name: '주제 탐구 독서', category: '국어', type: '진로', credits: 3 },
+        'ko_lit_video': { name: '문학과 영상', category: '국어', type: '진로', credits: 3 },
+
+        // 수학
+        'math_common1': { name: '공통수학1', category: '수학', type: '공통', credits: 4 },
+        'math_common2': { name: '공통수학2', category: '수학', type: '공통', credits: 4 },
+        'math_algebra': { name: '대수', category: '수학', type: '일반', credits: 4 },
+        'math_calculus1': { name: '미적분Ⅰ', category: '수학', type: '일반', credits: 4 },
+        'math_probability': { name: '확률과 통계', category: '수학', type: '일반', credits: 4 },
+        'math_geometry': { name: '기하', category: '수학', type: '진로', credits: 4 },
+        'math_calculus2': { name: '미적분Ⅱ', category: '수학', type: '진로', credits: 4 },
+        'math_econ': { name: '경제 수학', category: '수학', type: '진로', credits: 3 },
+        'math_ai': { name: '인공지능 수학', category: '수학', type: '진로', credits: 3 },
+
+        // 영어
+        'en_common1': { name: '공통영어1', category: '영어', type: '공통', credits: 4 },
+        'en_common2': { name: '공통영어2', category: '영어', type: '공통', credits: 4 },
+        'en_reading_writing': { name: '영어 독해와 작문', category: '영어', type: '일반', credits: 4 },
+        'en_advanced': { name: '심화 영어', category: '영어', type: '진로', credits: 4 },
+
+        // 사회
+        'social_common1': { name: '통합사회1', category: '사회', type: '공통', credits: 4 },
+        'history_common1': { name: '한국사1', category: '사회', type: '공통', credits: 3 },
+        'social_world_geo': { name: '세계지리', category: '사회', type: '일반', credits: 4 },
+        'social_world_history': { name: '세계사', category: '사회', type: '일반', credits: 4 },
+        'social_culture': { name: '사회·문화', category: '사회', type: '일반', credits: 4 },
+        'social_politics_law': { name: '정치와 법', category: '사회', type: '진로', credits: 4 },
+        'social_econ': { name: '경제', category: '사회', type: '진로', credits: 4 },
+        'social_ethics': { name: '윤리와 사상', category: '사회', type: '진로', credits: 4 },
+        'social_problem': { name: '사회문제 탐구', category: '사회', type: '융합', credits: 3 },
+
+        // 과학
+        'sci_common1': { name: '통합과학1', category: '과학', type: '공통', credits: 4 },
+        'sci_lab1': { name: '과학탐구실험1', category: '과학', type: '공통', credits: 1 },
+        'sci_physics1': { name: '물리학Ⅰ', category: '과학', type: '일반', credits: 4 },
+        'sci_chemistry1': { name: '화학Ⅰ', category: '과학', type: '일반', credits: 4 },
+        'sci_life1': { name: '생명과학Ⅰ', category: '과학', type: '일반', credits: 4 },
+        'sci_earth1': { name: '지구과학Ⅰ', category: '과학', type: '일반', credits: 4 },
+        'sci_physics2': { name: '물리학Ⅱ', category: '과학', type: '진로', credits: 4 },
+        'sci_chemistry2': { name: '화학Ⅱ', category: '과학', type: '진로', credits: 4 },
+        'sci_life2': { name: '생명과학Ⅱ', category: '과학', type: '진로', credits: 4 },
+        'sci_earth2': { name: '지구과학Ⅱ', category: '과학', type: '진로', credits: 4 },
+        
+        // 기타
+        'etc_info': { name: '정보', category: '기술·가정/정보', type: '일반', credits: 4},
+        'etc_logics': { name: '논술', category: '교양', type: '융합', credits: 3},
+        'etc_chinese': { name: '중국어Ⅰ', category: '제2외국어', type: '일반', credits: 3},
+    };
+    
+    const majorRecommendations = {
+        "인문계열": {
+            "국어국문학과": { core: [], recommended: ["화법과 언어", "독서와 작문", "문학", "언어와 매체", "고전 읽기"] },
+            "영어영문학과": { core: ["심화 영어"], recommended: ["영어 독해와 작문", "영미 문학 읽기"] },
+            "사학과": { core: ["세계사"], recommended: ["동아시아사", "사회문제 탐구"] },
+            "철학과": { core: ["윤리와 사상"], recommended: ["생활과 윤리", "논술", "사회·문화"] },
+        },
+        "사회과학계열": {
+            "경제학부": { core: ["미적분Ⅰ", "확률과 통계", "경제"], recommended: ["사회·문화", "정치와 법", "경제 수학"] },
+            "행정학과": { core: ["정치와 법"], recommended: ["사회·문화", "경제", "사회문제 탐구"] },
+            "심리학과": { core: [], recommended: ["확률과 통계", "사회·문화", "생활과 과학", "생명과학Ⅰ", "윤리와 사상"] },
+            "미디어커뮤니케이션학과": { core: [], recommended: ["사회·문화", "화법과 언어", "언어와 매체", "확률과 통계"] },
+        },
+        "자연과학계열": {
+            "수학과": { core: ["미적분Ⅰ", "미적분Ⅱ", "기하", "확률과 통계"], recommended: [] },
+            "물리학과": { core: ["물리학Ⅱ", "미적분Ⅰ"], recommended: ["기하", "미적분Ⅱ"] },
+            "화학과": { core: ["화학Ⅱ", "미적분Ⅰ"], recommended: ["생명과학Ⅱ", "기하"] },
+            "생명과학과": { core: ["생명과학Ⅱ", "화학Ⅱ"], recommended: ["미적분Ⅰ", "확률과 통계"] },
+        },
+        "공학계열": {
+            "컴퓨터공학부": { core: ["미적분Ⅰ", "확률과 통계"], recommended: ["기하", "인공지능 수학", "정보"] },
+            "기계공학부": { core: ["물리학Ⅱ", "미적분Ⅰ", "기하"], recommended: ["확률과 통계"] },
+            "화학생물공학부": { core: ["화학Ⅱ", "미적분Ⅰ"], recommended: ["생명과학Ⅱ", "물리학Ⅱ", "기하"] },
+            "전기전자공학부": { core: ["물리학Ⅱ", "미적분Ⅰ"], recommended: ["기하", "확률과 통계"] },
+        },
+        "의약학계열": {
+            "의예과": { core: ["생명과학Ⅰ", "생명과학Ⅱ", "화학Ⅰ", "화학Ⅱ"], recommended: ["미적분Ⅰ", "확률과 통계", "기하"] },
+            "약학과": { core: ["화학Ⅰ", "화학Ⅱ", "생명과학Ⅰ"], recommended: ["미적분Ⅰ", "생명과학Ⅱ"] },
+            "간호학과": { core: ["생명과학Ⅰ", "화학Ⅰ"], recommended: ["영어", "확률과 통계"] },
+        }
+    };
+
+    const hollandQuiz = {
+      'R': { type: '현실형 (Realistic)', description: '기계나 도구를 다루는 것, 야외 활동을 좋아합니다. 정직하고 실용적인 성격입니다.', activities: ['컴퓨터 조립하기', '운동 경기하기', '식물 키우기'], majors: ['기계공학과', '체육교육과', '건축학과'] },
+      'I': { type: '탐구형 (Investigative)', description: '관찰하고 탐구하는 것, 과학적 원리를 파고드는 것을 즐깁니다. 논리적이고 분석적입니다.', activities: ['과학 실험하기', '수학 문제 풀기', '우주 다큐멘터리 보기'], majors: ['물리학과', '화학과', '의예과'] },
+      'A': { type: '예술형 (Artistic)', description: '자신을 창의적으로 표현하고, 새로운 것을 만드는 것을 좋아합니다. 독창적이고 자유로운 영혼입니다.', activities: ['그림 그리기 또는 디자인하기', '악기 연주하기', '글쓰기 또는 연극하기'], majors: ['디자인과', '음악과', '문예창작과'] },
+      'S': { type: '사회형 (Social)', description: '다른 사람을 돕고 가르치며 봉사하는 활동을 좋아합니다. 친절하고 이해심이 많습니다.', activities: ['친구 고민 들어주기', '봉사활동 참여하기', '어린 동생 가르쳐주기'], majors: ['사회복지학과', '교육학과', '간호학과'] },
+      'E': { type: '진취형 (Enterprising)', description: '다른 사람을 설득하거나 이끄는 것, 프로젝트를 기획하고 추진하는 것을 즐깁니다. 사교적이고 리더십이 있습니다.', activities: ['학급 회장 선거 나가기', '학교 축제 기획하기', '중고 물품 판매해보기'], majors: ['경영학과', '미디어커뮤니케이션학과', '정치외교학과'] },
+      'C': { type: '관습형 (Conventional)', description: '자료를 정리하고 계획에 따라 꼼꼼하게 일하는 것을 좋아합니다. 성실하고 체계적입니다.', activities: ['꼼꼼하게 계획표 짜기', '도서관에서 책 정리하기', '용돈 기입장 쓰기'], majors: ['행정학과', '통계학과', '세무회계학과'] }
+    };
+
+    const requiredCredits = {
+        '국어': 8, '수학': 8, '영어': 8, '사회': 8, '과학': 10, '체육': 10, '예술': 10,
+        '기술·가정/정보': 16, '제2외국어': 16, '한문': 16, '교양': 16
+    };
+    
+    // --- APP STATE ---
+    let plannerState = { '2-1': [], '2-2': [], '3-1': [], '3-2': [] };
+    let currentView = 'home';
+    
+    // --- VIEW MANAGEMENT ---
+    const views = ['home', 'explorer', 'recommendations', 'planner', 'subjects'];
+    const navButtons = ['nav-home', 'nav-explorer', 'nav-recommendations', 'nav-planner', 'nav-subjects'];
+
+    function showView(viewId) {
+        views.forEach(id => document.getElementById(`${id}-view`).classList.add('hidden'));
+        document.getElementById(`${viewId}-view`).classList.remove('hidden');
+        
+        navButtons.forEach(id => document.getElementById(id).classList.remove('active'));
+        document.getElementById(`nav-${viewId}`).classList.add('active');
+        currentView = viewId;
+    }
+
+    // --- MODAL ---
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modal-body');
+
+    function showModal(content) {
+        modalBody.innerHTML = content;
+        modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+    }
+
+    // --- EXPLORER VIEW ---
+    function initExplorer() {
+        const optionsContainer = document.getElementById('quiz-options');
+        let optionsHtml = '';
+        Object.values(hollandQuiz).forEach(type => {
+            type.activities.forEach(activity => {
+                optionsHtml += `
+                    <label class="flex items-center p-4 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <input type="checkbox" name="quiz" value="${Object.keys(hollandQuiz).find(key => hollandQuiz[key] === type)}" class="mr-3 h-5 w-5 rounded">
+                        <span>${activity}</span>
+                    </label>
+                `;
+            });
+        });
+        optionsContainer.innerHTML = optionsHtml;
+    }
+
+    function showQuizResult() {
+        const checked = document.querySelectorAll('input[name="quiz"]:checked');
+        if (checked.length !== 3) {
+            alert('정확히 3개의 활동을 선택해주세요.');
+            return;
+        }
+
+        const counts = {};
+        checked.forEach(box => {
+            counts[box.value] = (counts[box.value] || 0) + 1;
+        });
+
+        const sortedTypes = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        const topTypeKey = sortedTypes[0];
+        const topType = hollandQuiz[topTypeKey];
+
+        let resultHtml = `
+            <h3 class="text-2xl font-bold mb-4 text-center">나의 흥미 유형은: <span class="text-blue-600">${topType.type}</span></h3>
+            <p class="mb-4 text-gray-700">${topType.description}</p>
+            <div class="p-4 bg-gray-100 rounded-lg">
+                <h4 class="font-bold mb-2">추천 학과 계열:</h4>
+                <ul class="list-disc list-inside">
+                    ${topType.majors.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+            </div>
+            <p class="mt-4 text-sm text-center text-gray-500">이 결과는 참고용입니다. '학과별 추천과목' 메뉴에서 더 자세히 알아보세요!</p>
+        `;
+        showModal(resultHtml);
+    }
+
+    // --- RECOMMENDATIONS VIEW ---
+    function initRecommendations() {
+        const categorySelect = document.getElementById('major-category-select');
+        const categories = Object.keys(majorRecommendations);
+        categorySelect.innerHTML = `<option value="">-- 계열을 선택하세요 --</option>` +
+                                    categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+    }
+
+    function populateMajors() {
+        const categorySelect = document.getElementById('major-category-select');
+        const majorSelect = document.getElementById('major-select');
+        const selectedCategory = categorySelect.value;
+
+        if (selectedCategory) {
+            const majors = Object.keys(majorRecommendations[selectedCategory]);
+            majorSelect.innerHTML = `<option value="">-- 학과를 선택하세요 --</option>` +
+                                    majors.map(major => `<option value="${major}">${major}</option>`).join('');
+        } else {
+            majorSelect.innerHTML = '<option value="">-- 학과를 선택하세요 --</option>';
+        }
+        document.getElementById('recommendation-result').innerHTML = '<p class="text-center text-gray-500">계열과 학과를 선택하면 추천과목을 볼 수 있습니다.</p>';
+    }
+
+    function showMajorRecommendations() {
+        const category = document.getElementById('major-category-select').value;
+        const major = document.getElementById('major-select').value;
+        const resultDiv = document.getElementById('recommendation-result');
+
+        if (!major) {
+            resultDiv.innerHTML = '<p class="text-center text-gray-500">계열과 학과를 선택하면 추천과목을 볼 수 있습니다.</p>';
+            return;
+        }
+
+        const data = majorRecommendations[category][major];
+        let html = `
+            <h3 class="text-xl font-bold mb-4 text-center">${major}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <h4 class="font-bold text-red-800 mb-2">핵심 권장과목 (필수 이수 권장)</h4>
+                    ${data.core.length > 0 ? `<ul>${data.core.map(s => `<li>- ${s}</li>`).join('')}</ul>` : '<p>특별히 지정된 과목 없음</p>'}
+                </div>
+                <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <h4 class="font-bold text-blue-800 mb-2">권장과목 (이수 추천)</h4>
+                     ${data.recommended.length > 0 ? `<ul>${data.recommended.map(s => `<li>- ${s}</li>`).join('')}</ul>` : '<p>특별히 지정된 과목 없음</p>'}
+                </div>
+            </div>
+        `;
+        resultDiv.innerHTML = html;
+    }
+
+    // --- PLANNER VIEW ---
+    function initPlanner() {
+        const subjectList = document.getElementById('planner-subject-list');
+        subjectList.innerHTML = Object.keys(subjects)
+            .filter(id => subjects[id].type !== '공통')
+            .map(id => {
+                const subject = subjects[id];
+                return `<div id="planner-${id}" class="subject-item-planner" draggable="true" ondragstart="drag(event)">${subject.name} (${subject.credits}학점)</div>`;
+            }).join('');
+        updatePlannerSummary();
+    }
+    
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const subjectId = data.replace('planner-', '');
+        const targetSlotId = ev.target.closest('.planner-slot').id.replace('slot-', '');
+
+        // Add subject to state
+        if (!plannerState[targetSlotId].includes(subjectId)) {
+            plannerState[targetSlotId].push(subjectId);
+            renderPlanner();
+        }
+    }
+
+    function removeSubjectFromPlanner(slotId, subjectId) {
+        plannerState[slotId] = plannerState[slotId].filter(id => id !== subjectId);
+        renderPlanner();
+    }
+
+    function renderPlanner() {
+        Object.keys(plannerState).forEach(slotId => {
+            const slotElement = document.getElementById(`slot-${slotId}`);
+            slotElement.innerHTML = plannerState[slotId].map(subjectId => {
+                const subject = subjects[subjectId];
+                return `<div class="subject-item-planner bg-white flex justify-between items-center">
+                            <span>${subject.name}</span>
+                            <button onclick="removeSubjectFromPlanner('${slotId}', '${subjectId}')" class="text-red-500 font-bold">x</button>
+                        </div>`;
+            }).join('');
+        });
+        updatePlannerSummary();
+    }
+    
+    function updatePlannerSummary() {
+        const summary = {};
+        let totalCredits = 0;
+        const totalCreditsYear1 = 60; // Approximate
+        
+        // Add Year 1 common subjects credits
+        Object.keys(subjects).filter(id => subjects[id].type === '공통').forEach(id => {
+            const subject = subjects[id];
+            summary[subject.category] = (summary[subject.category] || 0) + subject.credits;
+        });
+
+        // Add selected elective subjects credits
+        Object.values(plannerState).flat().forEach(id => {
+            const subject = subjects[id];
+            summary[subject.category] = (summary[subject.category] || 0) + subject.credits;
+            totalCredits += subject.credits;
+        });
+
+        totalCredits += totalCreditsYear1;
+
+        const summaryDiv = document.getElementById('credit-summary');
+        summaryDiv.innerHTML = Object.keys(requiredCredits).map(cat => {
+            const current = summary[cat] || 0;
+            const required = requiredCredits[cat];
+            const color = current >= required ? 'text-green-600' : 'text-red-600';
+            // A bit complex logic for tech/2nd lang group
+            let displayCat = cat;
+            if (['기술·가정/정보', '제2외국어', '한문', '교양'].includes(cat)) {
+                displayCat = '기타';
+                const otherCats = ['기술·가정/정보', '제2외국어', '한문', '교양'];
+                const totalOther = otherCats.reduce((acc, c) => acc + (summary[c] || 0), 0);
+                if (cat !== '기술·가정/정보') return ''; // Only show once for the group
+                return `<div class="${totalOther >= 16 ? 'text-green-600' : 'text-red-600'}">기타: ${totalOther} / 16</div>`;
+            }
+
+            return `<div class="${color}">${cat}: ${current} / ${required}</div>`;
+        }).join('');
+        
+        document.getElementById('total-credits').innerText = `총 교과 이수학점: ${totalCredits} / 174 (졸업요건)`;
+        
+        const kmeCredits = (summary['국어'] || 0) + (summary['수학'] || 0) + (summary['영어'] || 0);
+        const kmePercentage = (kmeCredits / totalCredits * 100).toFixed(1);
+        const kmeColor = kmePercentage <= 50 ? 'text-green-600' : 'text-red-600';
+        document.getElementById('kme-credits').innerHTML = `국영수 학점 비율: <span class="${kmeColor}">${kmeCredits}학점 (${kmePercentage}%)</span> (총 교과 학점의 50% 이내 권장)`;
+    }
+
+    // --- ALL SUBJECTS VIEW ---
+    function renderAllSubjects() {
+        const searchTerm = document.getElementById('subject-search').value.toLowerCase();
+        const listContainer = document.getElementById('all-subjects-list');
+        
+        const subjectCategories = ['국어', '수학', '영어', '사회', '과학', '기술·가정/정보', '제2외국어', '교양'];
+        
+        listContainer.innerHTML = Object.keys(subjects)
+            .filter(id => subjects[id].name.toLowerCase().includes(searchTerm))
+            .sort((a,b) => {
+                const catA = subjectCategories.indexOf(subjects[a].category);
+                const catB = subjectCategories.indexOf(subjects[b].category);
+                if (catA !== catB) return catA - catB;
+                return subjects[a].name.localeCompare(subjects[b].name);
+            })
+            .map(id => {
+                const s = subjects[id];
+                const typeColor = { '공통': 'bg-gray-200', '일반': 'bg-blue-100 text-blue-800', '진로': 'bg-green-100 text-green-800', '융합': 'bg-purple-100 text-purple-800' }[s.type];
+                return `
+                    <div class="p-4 bg-white border rounded-lg">
+                        <h4 class="font-bold">${s.name}</h4>
+                        <p class="text-sm text-gray-500">${s.category}</p>
+                        <div class="mt-2">
+                            <span class="subject-tag ${typeColor}">${s.type}</span>
+                            <span class="subject-tag bg-yellow-100 text-yellow-800">${s.credits}학점</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+        showView('home');
+        initExplorer();
+        initRecommendations();
+        initPlanner();
+        renderAllSubjects();
+    };
+
+</script>
+
+</body>
+</html>
